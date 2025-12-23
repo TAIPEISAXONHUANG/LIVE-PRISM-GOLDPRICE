@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>巧品珠寶直播看板_動態時鐘版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: transparent; overflow: hidden; font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; }
+    
+    /* 數字字型 - 強烈粗體 */
+    .font-nums { font-family: 'Arial', sans-serif; font-weight: 900; letter-spacing: 0.5px; }
+    
+    /* === 發光特效 === */
+    .glow-gold { color: #FCD34D; text-shadow: 0 0 15px rgba(251, 191, 36, 1), 2px 2px 0 rgba(0,0,0,0.8); }
+    .glow-red { color: #F87171; text-shadow: 0 0 10px rgba(220, 38, 38, 0.8), 1px 1px 0 rgba(0,0,0,0.8); }
+    
+    .glow-silver { color: #FFFFFF; text-shadow: 0 0 15px rgba(255, 255, 255, 1), 2px 2px 0 rgba(0,0,0,0.8); }
+    .glow-blue { color: #60A5FA; text-shadow: 0 0 10px rgba(37, 99, 235, 0.8), 1px 1px 0 rgba(0,0,0,0.8); }
+
+    /* 背景紋理 */
+    .bg-panel { background: #000; border-top: 3px solid #D97706; }
+    
+    .card-gold { 
+        background: linear-gradient(180deg, #3f0505 0%, #1a0202 100%); 
+        border: 1px solid #92400e; 
+        box-shadow: inset 0 0 20px rgba(146, 64, 14, 0.3); 
+    }
+    
+    .card-silver { 
+        background: linear-gradient(180deg, #0f172a 0%, #020617 100%); 
+        border: 1px solid #334155; 
+        box-shadow: inset 0 0 20px rgba(51, 65, 85, 0.3); 
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app" class="w-full max-w-[480px] mx-auto mt-2">
+    
+    <div class="bg-white rounded-t-lg shadow-lg flex justify-between items-center px-3 py-2 relative z-20 h-[65px]">
+        
+        <div class="flex items-center gap-2">
+            <img src="https://drive.google.com/thumbnail?id=16UrCpYWRkyEkvL7M73o0DIAvkKWtF0Lp&sz=w200" 
+                 class="w-10 h-10 object-contain">
+            <div class="flex flex-col justify-center leading-none">
+                <h1 class="text-[#8B0000] font-black text-lg tracking-widest mb-0.5">巧品珠寶</h1>
+                <span class="text-[10px] text-gray-500 font-bold scale-90 origin-left">HUANG JIA FEI LI</span>
+            </div>
+        </div>
+
+        <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black border border-yellow-600/50 rounded px-4 py-1 flex flex-col items-center justify-center shadow-md z-30 min-w-[110px]">
+            <div class="text-yellow-500/80 text-[11px] font-bold tracking-wider leading-none mb-0.5 flex items-center gap-1">
+                <i class="far fa-clock"></i> {{ currentDate }}
+            </div>
+            <div class="text-yellow-400 font-nums font-black text-2xl leading-none tracking-widest mt-0.5">
+                {{ currentTime }}
+            </div>
+        </div>
+
+        <div class="text-right flex flex-col items-end">
+            <div class="text-[#D32F2F] font-black text-xl leading-none mb-1 flex items-center">
+                <i class="fas fa-phone-alt text-sm mr-1"></i>0986-821-626
+            </div>
+            <div class="text-[11px] text-white bg-[#D32F2F] px-2 py-0.5 rounded font-bold shadow-sm">
+                <i class="fas fa-map-marker-alt mr-1"></i>大安區濟南路三段62-1號
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-panel rounded-b-lg p-2 shadow-2xl relative z-10">
+        
+        <div class="grid grid-cols-2 gap-2">
+            
+            <div class="card-gold rounded-lg overflow-hidden p-2 flex flex-col justify-between min-h-[120px]">
+                <div class="text-center pb-1 border-b border-yellow-600/30 mb-1">
+                    <span class="text-[#FCD34D] text-lg font-black tracking-widest flex items-center justify-center gap-2">
+                        <i class="fas fa-crown"></i> 黃金 Gold /錢
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[#854d0e] font-bold text-xs transform scale-90">賣出</span>
+                    <span class="text-4xl font-nums glow-gold font-black">{{ formatNum(info.gold_sell) }}</span>
+                </div>
+
+                <div class="flex items-center justify-between pt-1 border-t border-yellow-900/50">
+                    <span class="text-red-300/70 font-bold text-xs uppercase tracking-wide">回收 BUY</span>
+                    <span class="text-2xl font-nums glow-red font-bold">{{ formatNum(info.gold_buy) }}</span>
+                </div>
+            </div>
+
+            <div class="card-silver rounded-lg overflow-hidden p-2 flex flex-col justify-between min-h-[120px]">
+                <div class="text-center pb-1 border-b border-slate-500/30 mb-1">
+                    <span class="text-white text-lg font-black tracking-widest flex items-center justify-center gap-2">
+                        <i class="fas fa-gem text-blue-300"></i> 白銀 (KG)
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-slate-500 font-bold text-xs transform scale-90">賣出</span>
+                    <span class="text-4xl font-nums glow-silver font-black">{{ formatNum(info.silver_sell) }}</span>
+                </div>
+
+                <div class="flex items-center justify-between pt-1 border-t border-slate-700/50">
+                    <span class="text-blue-300/70 font-bold text-xs uppercase tracking-wide">回收 BUY</span>
+                    <span class="text-2xl font-nums glow-blue font-bold">{{ formatNum(info.silver_buy) }}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div v-if="loading" class="fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center text-yellow-500">
+        <i class="fas fa-circle-notch fa-spin text-4xl mb-3"></i>
+        <span class="text-sm font-bold tracking-[0.3em]">連線報價系統中...</span>
+    </div>
+
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          loading: true,
+          now: new Date(), // 初始化時間
+          info: { gold_sell: 0, gold_buy: 0, silver_sell: 0, silver_buy: 0 },
+          apiUrl: 'https://script.google.com/macros/s/AKfycbwpjV-IohyW-njelUsdf-S2r4X_wrPXhVUEWq3w2XwTqNLvh8e2vGyqJN6uITNKPjLJtQ/exec' 
+        }
+      },
+      computed: {
+        currentDate() {
+            const y = this.now.getFullYear();
+            const m = String(this.now.getMonth() + 1).padStart(2, '0');
+            const d = String(this.now.getDate()).padStart(2, '0');
+            return `${y}/${m}/${d}`;
+        },
+        currentTime() {
+            const h = String(this.now.getHours()).padStart(2, '0');
+            const m = String(this.now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+      },
+      methods: {
+        formatNum(val) {
+          if (!val) return '-';
+          return Number(val).toLocaleString();
+        },
+        async fetchData() {
+          try {
+            const res = await fetch(this.apiUrl);
+            const data = await res.json();
+            this.info = data;
+            this.loading = false;
+          } catch (e) {
+            console.error("讀取失敗:", e);
+          }
+        },
+        updateClock() {
+            this.now = new Date();
+        }
+      },
+      mounted() {
+        this.fetchData();
+        // 報價每 60 秒更新一次
+        setInterval(this.fetchData, 60000);
+        // 時鐘每 1 秒更新一次
+        setInterval(this.updateClock, 1000);
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
